@@ -29,6 +29,26 @@ const setActiveNav = (id) => {
     });
 };
 
+const syncActiveNavToScroll = () => {
+    if (!sections.length) {
+        return;
+    }
+
+    const probeLine = window.innerHeight * 0.3;
+    let activeSection = sections[0];
+
+    sections.forEach((section) => {
+        const bounds = section.getBoundingClientRect();
+        if (bounds.top <= probeLine) {
+            activeSection = section;
+        }
+    });
+
+    if (activeSection?.dataset.section) {
+        setActiveNav(activeSection.dataset.section);
+    }
+};
+
 const setActivePhase = (activeIndex) => {
     phaseCards.forEach((card, index) => {
         card.classList.remove('is-active', 'is-before', 'is-after');
@@ -68,26 +88,6 @@ if (!prefersReducedMotion && supportsIntersectionObserver) {
     revealItems.forEach((item) => item.classList.add('is-visible'));
 }
 
-if (supportsIntersectionObserver) {
-    const sectionObserver = new IntersectionObserver(
-        (entries) => {
-            const visibleEntry = entries
-                .filter((entry) => entry.isIntersecting)
-                .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-            if (visibleEntry) {
-                setActiveNav(visibleEntry.target.dataset.section);
-            }
-        },
-        {
-            threshold: [0.3, 0.55, 0.8],
-            rootMargin: '-10% 0px -45% 0px',
-        }
-    );
-
-    sections.forEach((section) => sectionObserver.observe(section));
-}
-
 if (!supportsIntersectionObserver && phaseCards.length) {
     setActivePhase(0);
 }
@@ -112,6 +112,7 @@ const updateParallax = () => {
 
 const onScroll = () => {
     setProgress();
+    syncActiveNavToScroll();
 
     if (!ticking) {
         window.requestAnimationFrame(() => {
@@ -153,5 +154,5 @@ if (!prefersReducedMotion) {
 
 setProgress();
 updateParallax();
+syncActiveNavToScroll();
 setActivePhase(0);
-setActiveNav('intro');
